@@ -1,0 +1,170 @@
+{{> head}}
+{{> navbar}}
+<body class="bg-gray-100 text-gray-900 min-h-screen">
+	{{> header}}
+
+	<main class="w-full max-w-full mx-auto p-4 sm:p-6 lg:p-8 min-h-screen">
+			<div class="flex items-center justify-between mb-4">
+				<h1 class="text-2xl font-semibold">Attendance History</h1>
+				<div class="flex items-center gap-3">
+					<label class="text-sm text-gray-600">Show
+					<select id="pageLengthSelect" class="ml-2 mr-4 px-2 py-1 border rounded">
+						<option value="10">10</option>
+						<option value="25" selected>25</option>
+						<option value="50">50</option>
+						<option value="100">100</option>
+					</select>
+					entries</label>
+					<input id="searchInput" type="search" placeholder="Search by id, name, course, subject..." class="px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring" />
+					<select id="statusFilter" class="px-3 py-2 border rounded-md shadow-sm">
+						<option value="">All Statuses</option>
+						<option value="present">Present</option>
+						<option value="absent">Absent</option>
+						<option value="late">Late</option>
+					</select>
+					<input id="dateFrom" type="date" class="px-3 py-2 border rounded-md shadow-sm" />
+					<input id="dateTo" type="date" class="px-3 py-2 border rounded-md shadow-sm" />
+					<button id="clearFilters" class="ml-2 px-3 py-2 bg-gray-200 rounded-md">Clear</button>
+				</div>
+			</div>
+
+					<div class="bg-white shadow rounded-none overflow-x-auto w-full">
+						<table id="historyTable" class="min-w-full w-full table-auto divide-y divide-gray-200">
+					<thead class="bg-gray-50">
+						<tr>
+							<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student ID</th>
+							<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student Name</th>
+							<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course</th>
+							<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+							<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Check In Time</th>
+							<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+							<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+						</tr>
+					</thead>
+					<tbody id="historyBody" class="bg-white divide-y divide-gray-200">
+												<!-- Rows will be injected here by server rendering or client JS -->
+												{{#if records}}
+													{{#each records}}
+														<tr data-student-id="{{studentId}}" data-student-name="{{studentName}}" data-course="{{course}}" data-date="{{date}}" data-subject="{{subject}}" data-status="{{status}}">
+															<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{studentId}}</td>
+															<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{studentName}}</td>
+															<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{course}}</td>
+															<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{date}}</td>
+															<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{checkInTime}}</td>
+															<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{subject}}</td>
+															<td class="px-6 py-4 whitespace-nowrap text-sm status-cell">{{status}}</td>
+														</tr>
+													{{/each}}
+												{{else}}
+													<!-- Example static rows when no server data provided -->
+													<tr>
+														<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">S1001</td>
+														<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">John Doe</td>
+														<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Computer Science</td>
+														<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">2025-10-19</td>
+														<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">08:05</td>
+														<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Math</td>
+														<td class="px-6 py-4 whitespace-nowrap text-sm status-cell">Present</td>
+													</tr>
+												{{/if}}
+					</tbody>
+				</table>
+			</div>
+
+					<div class="mt-4 flex items-center justify-between w-full">
+				<div id="resultsInfo" class="text-sm text-gray-600">Showing all records</div>
+				<div>
+					<button id="clearFilters" class="px-3 py-2 bg-gray-200 rounded-md">Clear</button>
+				</div>
+			</div>
+		</main>
+
+	{{> footer}}
+
+	<!-- DataTables requires jQuery. You can install locally with:
+			 npm install datatables.net-dt jquery
+			 or use the CDN links below for a quick integration. -->
+	<style>
+	/* Compact DataTable cells to better match Tailwind spacing */
+	#historyTable.dataTable tbody td { padding: 0.5rem 0.75rem; }
+	#historyTable.dataTable thead th { padding: 0.5rem 0.75rem; }
+	.dataTables_wrapper .dataTables_paginate .paginate_button { padding: 0.25rem 0.5rem; }
+	</style>
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+	<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+	<script>
+		(function(){
+			// Initialize DataTable with search box, paging and default ordering
+			const table = $('#historyTable');
+			const dt = table.DataTable({
+				dom: 'rtip', // only table, info and pagination (we use custom controls)
+				responsive: true,
+				autoWidth: false,
+				pageLength: 25,
+				order: [[3, 'desc']], // order by Date column (zero-based index 3)
+				columnDefs: [ { targets: 0, visible: true } ],
+				language: { info: "Showing _START_ to _END_ of _TOTAL_ entries" }
+			});
+
+			// Combined custom filter for date range and status (works regardless of HTML formatting inside cells)
+			$.fn.dataTable.ext.search.push(function(settings, data, dataIndex){
+				const from = $('#dateFrom').val();
+				const to = $('#dateTo').val();
+				const statusFilter = ($('#statusFilter').val() || '').toLowerCase();
+				const date = (data[3] || '').trim(); // Date column
+				const status = (data[6] || '').toLowerCase().trim(); // Status column
+
+				if (statusFilter && status !== statusFilter) return false;
+				if (from && date && date < from) return false;
+				if (to && date && date > to) return false;
+				return true;
+			});
+
+			$('#dateFrom, #dateTo, #statusFilter').on('change', function(){ dt.draw(); });
+
+			// Clear table button (client-only, non-destructive)
+			// bound earlier in top controls; keep behaviour
+
+			// Page length select
+			$('#pageLengthSelect').on('change', function(){
+				const v = parseInt(this.value, 10) || 25;
+				dt.page.len(v).draw();
+			});
+
+			$('#clearFilters').on('click', function(){
+				dt.search('').columns().search('').draw();
+				$('#searchInput').val('');
+				$('#statusFilter').val('');
+				$('#dateFrom').val('');
+				$('#dateTo').val('');
+			});
+
+			// Move the single search input to control DataTables' search
+			$('#searchInput').on('input', function(){ dt.search(this.value).draw(); });
+
+			// Decorate status cells visually after each draw (keeps underlying text for searching)
+			dt.on('draw', function(){
+				$('#historyTable tbody tr').each(function(){
+					const $statusCell = $(this).find('td.status-cell');
+					const text = $statusCell.text().trim().toLowerCase();
+					let badge = text;
+					if (text === 'present' || text === 'on_time' || text === 'on time') {
+						badge = '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Present</span>';
+					} else if (text === 'absent') {
+						badge = '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Absent</span>';
+					} else if (text === 'late' || text === 'in_progress') {
+						badge = '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Late</span>';
+					} else if (text) {
+						badge = '<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">'+$statusCell.text().trim()+'</span>';
+					}
+					$statusCell.html(badge);
+				});
+			});
+
+			// initial draw
+			dt.draw();
+		})();
+	</script>
+	</body>
+</html>

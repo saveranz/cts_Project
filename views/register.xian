@@ -1,0 +1,173 @@
+{{> head}}
+<!-- Student registration modal centered on the page -->
+<body class="min-h-screen bg-cover bg-center relative" style="background-image: url('/bg_login.jpg');">
+  <div class="absolute inset-0 bg-green-900/60"></div>
+
+  <main class="relative z-10 min-h-screen flex items-center justify-center px-4">
+    <div class="w-full max-w-2xl">
+      <div class="bg-white/95 rounded-xl shadow-xl border border-white/30 p-6">
+        <div class="flex items-start justify-between">
+          <h3 class="text-lg font-semibold">Register</h3>
+          <a href="/login" class="text-sm text-gray-500">Close</a>
+        </div>
+
+        <div class="mt-4">
+          <!-- Flash messages -->
+          {{#if success_msg}}
+            <div class="mb-4 text-green-800 bg-green-100 p-2 rounded">{{success_msg}}</div>
+          {{/if}}
+          {{#if error_msg}}
+            <div class="mb-4 text-red-800 bg-red-100 p-2 rounded">{{error_msg}}</div>
+          {{/if}}
+          <div class="flex gap-3 items-center">
+            <button id="tab-student" class="px-3 py-1 bg-green-100 text-green-800 rounded text-sm font-medium">Student</button>
+            <button id="tab-admin" class="px-3 py-1 text-sm text-gray-600">Admin</button>
+          </div>
+
+          <!-- Student Form -->
+          <form id="form-student" autocomplete="off" class="mt-6 grid grid-cols-1 gap-3" method="POST" action="/register">
+            <!-- anti-autofill dummy fields -->
+            <input type="text" name="__fake_username" id="fake-student-username" autocomplete="off" style="position:absolute;left:-9999px;top:-9999px;" />
+            <input type="password" name="__fake_password" id="fake-student-password" autocomplete="new-password" style="position:absolute;left:-9999px;top:-9999px;" />
+            <input id="studentName" type="text" name="name" autocomplete="name" placeholder="Full Name" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <input id="studentEmail" type="email" name="email" autocomplete="email" placeholder="Email" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <input id="studentStudentId" type="text" name="studentId" autocomplete="off" placeholder="Student ID" class="w-full px-4 py-2 rounded border border-gray-200" />
+
+            <label class="text-center text-sm text-gray-500 mt-2">Course</label>
+            <select name="course" class="w-full px-4 py-2 rounded border border-gray-200">
+              <option>Select course</option>
+              <option>BSIT</option>
+              <option>BSCS</option>
+              <option>BSED</option>
+            </select>
+
+            <input type="text" name="year" placeholder="Year" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <input type="text" name="section" placeholder="Section" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <div class="relative">
+              <input id="student-password" type="password" name="password" autocomplete="new-password" placeholder="Password" class="w-full px-4 py-2 rounded border border-gray-200" />
+              <button type="button" id="toggle-student-password" aria-label="Show password" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500">
+                <!-- eye (hidden) -->
+                <svg id="student-eye-open" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+            <div class="relative">
+              <input id="student-confirmPassword" type="password" name="confirmPassword" autocomplete="new-password" placeholder="Confirm Password" class="w-full px-4 py-2 rounded border border-gray-200" />
+              <button type="button" id="toggle-student-confirm" aria-label="Show confirm password" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500">
+                <svg id="student-eyeconfirm-open" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex justify-end mt-2">
+              <button type="submit" class="bg-green-800 text-white px-4 py-2 rounded">Register Student</button>
+            </div>
+          </form>
+
+          <!-- Admin Form (hidden by default) -->
+          <form id="form-admin" autocomplete="off" class="hidden mt-6 grid grid-cols-1 gap-3" method="POST" action="/register-admin">
+            <!-- anti-autofill dummy fields -->
+            <input type="text" name="__fake_admin_username" id="fake-admin-username" autocomplete="off" style="position:absolute;left:-9999px;top:-9999px;" />
+            <input type="password" name="__fake_admin_password" id="fake-admin-password" autocomplete="new-password" style="position:absolute;left:-9999px;top:-9999px;" />
+            <input id="adminName" type="text" name="name" autocomplete="name" placeholder="Full Name" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <input id="adminEmail" type="email" name="email" autocomplete="email" placeholder="Email" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <input id="adminUsername" type="text" name="username" autocomplete="off" placeholder="Username" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <input id="adminRole" type="text" name="role" autocomplete="off" placeholder="Role (e.g., admin)" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <input id="adminAdminPin" type="text" name="adminPin" autocomplete="off" placeholder="Admin PIN" class="w-full px-4 py-2 rounded border border-gray-200" />
+            <label class="text-sm text-gray-500">Department</label>
+            <select name="department" class="w-full px-4 py-2 rounded border border-gray-200">
+              <option value="">Select department</option>
+              <option>IT</option>
+              <option>Computer Science</option>
+              <option>Mathematics</option>
+              <option>Education</option>
+              <option>Humanities</option>
+            </select>
+            <div class="relative">
+              <input id="admin-password" type="password" name="password" autocomplete="new-password" placeholder="Password" class="w-full px-4 py-2 rounded border border-gray-200" />
+              <button type="button" id="toggle-admin-password" aria-label="Show password" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500">
+                <svg id="admin-eye-open" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+            <div class="relative">
+              <input id="admin-confirmPassword" type="password" name="confirmPassword" autocomplete="new-password" placeholder="Confirm Password" class="w-full px-4 py-2 rounded border border-gray-200" />
+              <button type="button" id="toggle-admin-confirm" aria-label="Show confirm password" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500">
+                <svg id="admin-eyeconfirm-open" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex justify-end mt-2">
+              <button type="submit" class="bg-green-800 text-white px-4 py-2 rounded">Register Admin</button>
+            </div>
+          </form>
+
+          <script>
+            // Simple tab toggling
+            const tabStudent = document.getElementById('tab-student');
+            const tabAdmin = document.getElementById('tab-admin');
+            const formStudent = document.getElementById('form-student');
+            const formAdmin = document.getElementById('form-admin');
+
+            tabStudent.addEventListener('click', () => {
+              tabStudent.classList.add('bg-green-100', 'text-green-800');
+              tabAdmin.classList.remove('bg-green-100', 'text-green-800');
+              formStudent.classList.remove('hidden');
+              formAdmin.classList.add('hidden');
+            });
+
+            tabAdmin.addEventListener('click', () => {
+              tabAdmin.classList.add('bg-green-100', 'text-green-800');
+              tabStudent.classList.remove('bg-green-100', 'text-green-800');
+              formAdmin.classList.remove('hidden');
+              formStudent.classList.add('hidden');
+            });
+            
+            // Password toggle helpers
+            function togglePassword(toggleId, inputId) {
+              const btn = document.getElementById(toggleId);
+              const input = document.getElementById(inputId);
+              if (!btn || !input) return;
+              btn.addEventListener('click', () => {
+                if (input.type === 'password') {
+                  input.type = 'text';
+                } else {
+                  input.type = 'password';
+                }
+              });
+            }
+
+            togglePassword('toggle-student-password', 'student-password');
+            togglePassword('toggle-student-confirm', 'student-confirmPassword');
+            togglePassword('toggle-admin-password', 'admin-password');
+            togglePassword('toggle-admin-confirm', 'admin-confirmPassword');
+          </script>
+          <script>
+            // Clear registration inputs on load and pageshow to avoid prefilled values
+            (function(){
+              const ids = [
+                'studentName','studentEmail','studentStudentId','student-password','student-confirmPassword',
+                'adminName','adminEmail','adminUsername','adminRole','adminAdminPin','admin-password','admin-confirmPassword'
+              ];
+              function clearAll(){
+                ids.forEach(id => { try { const el = document.getElementById(id); if(el) el.value = ''; } catch(e){} });
+              }
+              document.addEventListener('DOMContentLoaded', clearAll);
+              window.addEventListener('pageshow', (ev) => { clearAll(); });
+            })();
+          </script>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  {{> footer }}

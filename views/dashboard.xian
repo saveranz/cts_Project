@@ -1,0 +1,137 @@
+{{> head}}
+{{> navbar}}
+<body class="bg-emerald-50 min-h-screen">
+  {{> header pageHeaderTitle="Dashboard" pageHeaderSubtitle="Admin overview and real-time attendance charts"}}
+  <main class="max-w-full mx-auto py-6 sm:px-6 lg:px-12">
+    <div class="px-6 py-6 sm:px-0">
+      <div class="grid grid-cols-12 gap-6">
+        <section class="col-span-12 lg:col-span-3 bg-white p-6 rounded-lg shadow">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold">{{#if currentUser}}{{currentUser.name.[0]}}{{else}}G{{/if}}</div>
+              <div>
+                <div class="text-lg font-semibold">{{#if currentUser}}{{currentUser.name}}{{else}}John Doe{{/if}}</div>
+                <div class="text-sm text-gray-500">{{#if currentUser}}{{currentUser.role}}{{else}}Registrar{{/if}}</div>
+                <div class="text-xs text-gray-400 mt-2">{{#if currentUser}}{{currentUser.email}}{{else}}john@example.com{{/if}}</div>
+              </div>
+            </div>
+            <div class="text-xs text-gray-500 mt-1">
+              {{#if currentUser}}<span class="text-green-600 font-medium">Currently Logged In</span>{{/if}}
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-4">
+            <div class="bg-green-50 p-4 rounded">
+              <div class="text-sm text-gray-500">Total Students</div>
+              <div id="total-students" class="text-2xl font-bold text-green-800">0</div>
+            </div>
+            <div class="bg-white p-4 rounded border">
+              <div class="text-sm text-gray-500">Present Today</div>
+              <div id="present-today" class="text-2xl font-bold text-gray-800">0</div>
+            </div>
+          </div>
+        </section>
+
+  <section class="col-span-12 lg:col-span-9 bg-white p-6 rounded-lg shadow">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-700">Weekly Attendance Overview</h3>
+            <div class="text-sm text-gray-500">Real-time updates</div>
+          </div>
+          <div class="w-full" style="height:320px;">
+            <canvas id="weeklyChart" style="width:100%;height:100%;"></canvas>
+          </div>
+        </section>
+
+        <section class="col-span-12 lg:col-span-6 bg-white p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">Department Distribution</h3>
+          <div class="w-full mx-auto" style="height:320px; max-width:720px;">
+            <canvas id="deptChart" style="width:100%;height:100%;"></canvas>
+          </div>
+        </section>
+
+        <section class="col-span-12 lg:col-span-6 bg-white p-6 rounded-lg shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">Attendance Summary</h3>
+          <div class="grid grid-cols-3 gap-6 text-center">
+            <div class="p-4 bg-green-50 rounded">
+              <div class="text-sm text-gray-500">Present</div>
+              <div id="present-count" class="text-2xl font-bold text-green-800">0</div>
+            </div>
+            <div class="p-4 bg-yellow-50 rounded">
+              <div class="text-sm text-gray-500">Late</div>
+              <div id="late-count" class="text-2xl font-bold text-yellow-700">0</div>
+            </div>
+            <div class="p-4 bg-red-50 rounded">
+              <div class="text-sm text-gray-500">Absent</div>
+              <div id="absent-count" class="text-2xl font-bold text-red-700">0</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  {{> footer}}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js"></script>
+  <script>
+    console.log('Chart global:', typeof Chart);
+    // Simulated real-time updates. Replace with WebSocket or SSE endpoints for true real-time.
+    if (typeof Chart === 'undefined') {
+      console.error('Chart.js is not loaded. Please check the script include.');
+      document.getElementById('weeklyChart').outerHTML = '<div class="h-full flex items-center justify-center text-gray-400">Chart.js not found</div>';
+    } else {
+      const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+      const weeklyChart = new Chart(weeklyCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [{
+          label: 'Present',
+          backgroundColor: '#059669',
+          data: [90, 95, 88, 80, 60, 50, 75]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+      const deptCtx = document.getElementById('deptChart').getContext('2d');
+      const deptChart = new Chart(deptCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['CS','IT','Education','Others'],
+        datasets: [{ data: [4,4,2,2], backgroundColor: ['#16A34A','#059669','#F97316','#F87171'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+
+      // Fake realtime: update charts every 3 seconds
+      setInterval(() => {
+      // random change
+      weeklyChart.data.datasets[0].data = weeklyChart.data.datasets[0].data.map(v => Math.max(0, Math.min(100, v + (Math.random()*10-5)|0)));
+      weeklyChart.update();
+
+      deptChart.data.datasets[0].data = deptChart.data.datasets[0].data.map(v => Math.max(0, Math.min(20, v + (Math.random()*2-1)|0)));
+      deptChart.update();
+
+  // update summary numbers
+  const totalStudents = deptChart.data.datasets[0].data.reduce((a,b)=>a+b,0);
+  document.getElementById('total-students').textContent = totalStudents;
+      document.getElementById('present-today').textContent = weeklyChart.data.datasets[0].data[6];
+
+      // update attendance summary counts (simulated)
+      document.getElementById('present-count').textContent = weeklyChart.data.datasets[0].data[6];
+      // simple simulated split: late = random small, absent = total - present - late
+  const late = Math.max(0, Math.floor(Math.random()*5));
+  const total = deptChart.data.datasets[0].data.reduce((a,b)=>a+b,0) || 0;
+  const present = Number(document.getElementById('present-count').textContent) || 0;
+      const absent = Math.max(0, total - present - late);
+      document.getElementById('late-count').textContent = late;
+      document.getElementById('absent-count').textContent = absent;
+      }, 3000);
+    }
+  </script>
+</body>

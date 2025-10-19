@@ -1,0 +1,173 @@
+/*
+    MIT License
+    
+    Copyright (c) 2025 Christian I. Cabrera || XianFire Framework
+    Mindoro State University - Philippines
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+    */
+    
+import express from "express";
+import path from "path";
+import session from "express-session";
+import flash from "connect-flash";
+import router from "./routes/index.js";
+import { User } from './models/userModel.js';
+import fs from 'fs';
+import hbs from "hbs";
+import { fileURLToPath } from "url";
+import { dirname } from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(process.cwd(), "public")));
+
+// Use a single session middleware with explicit cookie options
+app.set('trust proxy', 1); // if behind a proxy; safe for local too
+app.use(session({
+  secret: "xianfire-secret-key",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { maxAge: 24 * 60 * 60 * 1000, sameSite: 'lax' }
+}));
+app.use(flash());
+
+// Load current user into res.locals for views if session exists
+app.use(async (req, res, next) => {
+  res.locals.currentUser = null;
+  try {
+    // debug info
+    console.log('REQ:', req.method, req.path, 'sessionID:', req.sessionID, 'hasSession:', !!req.session, 'cookie:', req.headers?.cookie);
+    if (req.session && req.session.userId) {
+      const user = await User.findByPk(req.session.userId);
+      if (user) res.locals.currentUser = user;
+    }
+  } catch (err) {
+    console.error('Error loading currentUser middleware:', err);
+  }
+  // set simple role flags for views
+  res.locals.isStudent = res.locals.currentUser && ((res.locals.currentUser.role || 'student').toString().toLowerCase() === 'student');
+  res.locals.isAdmin = res.locals.currentUser && ((res.locals.currentUser.role || '').toString().toLowerCase() === 'admin');
+  // expose current request path for nav active-state logic
+  res.locals.currentPath = req.path;
+  next();
+});
+
+// Middleware to log Set-Cookie headers on responses for debugging session cookie emission
+app.use((req, res, next) => {
+  const originalEnd = res.end;
+  res.end = function (chunk, encoding) {
+    try {
+      const sc = res.getHeader && res.getHeader('Set-Cookie');
+      if (sc) console.log('RES: Set-Cookie for', req.method, req.path, '=>', sc);
+    } catch (e) {
+      // ignore
+    }
+    return originalEnd.call(this, chunk, encoding);
+  };
+  next();
+});
+
+app.engine("xian", async (filePath, options, callback) => {
+  try {
+     const originalPartialsDir = hbs.partialsDir;
+    hbs.partialsDir = path.join(__dirname, 'views');
+
+    const result = await new Promise((resolve, reject) => {
+      hbs.__express(filePath, options, (err, html) => {
+        if (err) return reject(err);
+        resolve(html);
+      });
+    });
+
+    hbs.partialsDir = originalPartialsDir;
+    callback(null, result);
+  } catch (err) {
+    callback(err);
+  }
+});
+app.use((req, res, next) => {
+  res.locals.success_msg = req.flash("success_msg");
+  res.locals.error_msg = req.flash("error_msg");
+  next();
+});
+
+
+app.set("views", path.join(__dirname, "views"));
+app.set("view engine", "xian");
+const partialsDir = path.join(__dirname, "views/partials");
+try {
+  const files = fs.readdirSync(partialsDir);
+  files
+    .filter(file => file.endsWith('.xian'))
+    .forEach(file => {
+      const partialName = file.replace('.xian', '');
+      const fullPath = path.join(partialsDir, file);
+      try {
+        const content = fs.readFileSync(fullPath, 'utf8');
+        hbs.registerPartial(partialName, content);
+      } catch (readErr) {
+        console.error(`❌ Failed to read partial: ${file}`, readErr);
+      }
+    });
+} catch (err) {
+  console.error("❌ Could not read partials directory:", err);
+}
+
+// Register small helpers used by views
+hbs.registerHelper('eq', function(a, b) {
+  return a == b;
+});
+hbs.registerHelper('neq', function(a, b) {
+  return a != b;
+});
+
+app.use("/", router);
+
+export default app;
+
+if (!process.env.ELECTRON) {
+  // start server with graceful error handling for EADDRINUSE
+  const startServer = (port) => {
+    const server = app.listen(port, () => console.log(`🔥 XianFire running at http://localhost:${port}`));
+    server.on('error', (err) => {
+      if (err && err.code === 'EADDRINUSE') {
+        console.error(`Port ${port} is in use. Trying port ${port + 1}...`);
+        server.close?.();
+        // try next port once
+        const next = port + 1;
+        app.listen(next, () => console.log(`🔥 XianFire running at http://localhost:${next}`)).on('error', (err2) => {
+          console.error('Failed to start on fallback port:', err2);
+          process.exit(1);
+        });
+      } else {
+        console.error('Server error:', err);
+        process.exit(1);
+      }
+    });
+  };
+
+  startServer(Number(PORT));
+}

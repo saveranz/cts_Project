@@ -1,0 +1,71 @@
+{{> head}}
+<!--
+  Login page updated to match the provided design.
+  Place your background image at: public/bg_login.jpg
+  Filename used below: /bg_login.jpg
+-->
+<body class="min-h-screen bg-cover bg-center relative" style="background-image: url('/bg_login.jpg');">
+  <!-- green overlay -->
+  <div class="absolute inset-0 bg-green-900/60"></div>
+
+  <main class="relative z-10 min-h-screen flex items-center justify-center px-4">
+    <div class="w-full max-w-3xl">
+      <div class="relative bg-white/95 backdrop-blur rounded-3xl shadow-2xl border border-white/30 overflow-hidden">
+        <div class="p-16 text-center pt-6">
+          <!-- Flash messages -->
+          {{#if success_msg}}
+            <div class="mb-4 text-green-800 bg-green-100 p-2 rounded">{{success_msg}}</div>
+          {{/if}}
+          {{#if error_msg}}
+            <div class="mb-4 text-red-800 bg-red-100 p-2 rounded">{{error_msg}}</div>
+          {{/if}}
+          <!-- responsive inline logo + heading: stacks on small screens, horizontal on sm+ -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-6">
+            <div class="flex-shrink-0 w-20 h-20 rounded-full bg-white p-1 flex items-center justify-center shadow-md overflow-hidden transform -translate-x-3 sm:translate-x-0">
+              <img src="/logo.png" alt="MSU Logo" class="w-16 h-16 object-contain" />
+            </div>
+            <div>
+              <h1 class="text-3xl font-semibold text-green-900">Attendance Tracking</h1>
+              <p class="text-base text-gray-500 mt-2">Please sign in to your account</p>
+            </div>
+          </div>
+
+                <form id="loginForm" autocomplete="off" class="mt-8 grid grid-cols-1 gap-6 px-6 max-w-lg mx-auto" method="POST" action="/login">
+                  <!-- use text type so student IDs (without @) validate correctly -->
+                  <input id="loginIdentifier" type="text" name="identifier" autocomplete="off" placeholder="Email, Student ID, or Admin Username" class="w-full px-5 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-300" required />
+                  <input id="loginPassword" type="password" name="password" autocomplete="new-password" placeholder="Password" class="w-full px-5 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-green-300" required />
+                  <button type="submit" class="w-full mt-2 bg-green-800 hover:bg-green-900 text-white font-semibold py-3 text-lg rounded-xl shadow-lg">Login</button>
+                </form>
+
+                <script>
+                  // Clear sensitive inputs on load and when navigating back to the page
+                  (function(){
+                    const idEl = document.getElementById('loginIdentifier');
+                    const pwEl = document.getElementById('loginPassword');
+                    function clearInputs(){
+                      try { if(idEl) idEl.value = ''; } catch(e){}
+                      try { if(pwEl) pwEl.value = ''; } catch(e){}
+                    }
+                    // Clear on initial load
+                    document.addEventListener('DOMContentLoaded', () => { clearInputs(); });
+                    // Also clear when page is shown (e.g., via back/forward cache navigation)
+                    window.addEventListener('pageshow', (ev) => { if (ev.persisted) clearInputs(); else clearInputs(); });
+                    // Prevent browsers from autocompleting stored credentials
+                    if (idEl) idEl.setAttribute('autocomplete', 'off');
+                    if (pwEl) pwEl.setAttribute('autocomplete', 'new-password');
+                  })();
+                </script>
+
+          <div class="mt-4 text-sm text-gray-600">
+            <a href="/forgot-password" class="text-gray-600 hover:text-green-800">Forgot password?</a>
+          </div>
+
+          <div class="mt-4 text-sm text-gray-700">
+            Don't have an account? <a href="/register" class="text-green-800 font-medium">Register here</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  {{> footer }}

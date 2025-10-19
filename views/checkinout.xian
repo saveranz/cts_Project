@@ -1,0 +1,39 @@
+{{> head}}
+{{> navbar}}
+<body class="bg-emerald-50 min-h-screen p-6">
+  <main class="max-w-full mx-auto px-6 lg:px-12">
+    <section class="bg-white/95 rounded-lg shadow p-6 mb-6 border border-green-100">
+      <h2 class="text-sm font-semibold text-gray-700 mb-2">Current Status</h2>
+      <p class="text-xs text-gray-500 mb-4">Your attendance status for today</p>
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold">{{#if currentUser}}{{currentUser.name.[0]}}{{else}}J{{/if}}</div>
+          <div>
+            <div class="text-sm font-semibold">{{#if currentUser}}{{currentUser.name}}{{else}}John Doe{{/if}}</div>
+            <div class="text-xs text-gray-500">{{#if currentUser}}{{currentUser.role}}{{else}}Registrar{{/if}}</div>
+            <div class="text-xs text-gray-400">{{#if currentUser}}Username: {{currentUser.username}}{{/if}}</div>
+          </div>
+        </div>
+        <div class="bg-green-50 p-4 rounded text-xs text-gray-600">Not Checked In</div>
+      </div>
+    </section>
+
+    <section class="bg-white/95 rounded-lg shadow p-8 mb-6 border border-green-100 text-center">
+      <h3 class="text-base font-semibold mb-2">Generate Student Attendance</h3>
+      <p class="text-xs text-gray-500 mb-4">Open the kiosk to generate attendance for a student.</p>
+      <div class="mx-auto w-full">
+        <a href="#" class="inline-block bg-blue-600 text-white py-4 rounded-md font-medium w-full max-w-full">Open Generate Attendance</a>
+      </div>
+    </section>
+
+    <section class="bg-white/95 rounded-lg shadow p-6 border border-green-100">
+      <h3 class="text-sm font-semibold text-gray-700 mb-2">Recent Activity</h3>
+      <p class="text-xs text-gray-500 mb-4">Your attendance history for the past week</p>
+      <div class="min-h-[260px] border-2 border-dashed border-green-50 rounded p-6 text-center text-gray-400">
+        No recent attendance yet.
+      </div>
+    </section>
+
+  </main>
+  {{> footer}}
+</body>
